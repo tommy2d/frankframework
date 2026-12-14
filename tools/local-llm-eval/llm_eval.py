@@ -70,6 +70,9 @@ def chat(args, messages, tools=None):
     content, reasoning, calls, usage = [], [], {}, None
     start = time.monotonic()
     first = None
+    shown = start
+    print("    waiting for the first token (the model may still be loading or reading the prompt) ...",
+          end="", flush=True)
     with urllib.request.urlopen(req, timeout=args.timeout) as resp:
         for raw in resp:
             line = raw.decode("utf-8", "replace").strip()
@@ -95,12 +98,20 @@ def chat(args, messages, tools=None):
                     content.append(piece)
                 if think:
                     reasoning.append(think)
+                now = time.monotonic()
+                if (piece or think) and now - shown >= 0.5:
+                    shown = now
+                    chars = sum(map(len, content)) + sum(map(len, reasoning))
+                    phase = "answering" if content else "thinking"
+                    print(f"\r    {phase}: about {chars // 4} tokens after {now - start:.0f} s   ",
+                          end="", flush=True)
                 for tc in delta.get("tool_calls") or []:
                     slot = calls.setdefault(tc.get("index", 0), {"name": "", "arguments": ""})
                     fn = tc.get("function") or {}
                     slot["name"] += fn.get("name") or ""
                     slot["arguments"] += fn.get("arguments") or ""
     end = time.monotonic()
+    print("\r" + " " * 90 + "\r", end="", flush=True)
     text, thinking = "".join(content), "".join(reasoning)
     tokens = (usage or {}).get("completion_tokens")
     estimated = not tokens
