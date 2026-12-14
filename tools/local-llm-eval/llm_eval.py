@@ -27,7 +27,9 @@ except ImportError:  # pragma: no cover - depends on the user's machine
     LET = None
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_XSD = HERE.parents[1] / "core/src/main/resources/xml/xsd/FrankConfig.xsd"
+DEFAULT_XSD = HERE / "FrankConfig.xsd"  # bundled copy, when distributed as a zip
+if not DEFAULT_XSD.is_file():
+    DEFAULT_XSD = HERE.parents[1] / "core/src/main/resources/xml/xsd/FrankConfig.xsd"
 ROOTS = ("Configuration", "Module", "Adapter")
 MAX_ERRORS_FED_BACK = 15
 

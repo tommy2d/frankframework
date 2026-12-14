@@ -28,8 +28,9 @@ the generated files in `results/<label>/` before drawing conclusions.
 - Python 3.9 or newer. No packages are required.
 - Recommended: `pip install lxml`. Without it only element names are
   checked, not attributes or nesting.
-- This repository checked out, because the schema is read from
-  `core/src/main/resources/xml/xsd/FrankConfig.xsd` (or pass `--xsd`).
+- The schema `FrankConfig.xsd`. It is read from this folder when present
+  (the zip distribution includes it), otherwise from
+  `core/src/main/resources/xml/xsd/` in the repository. Or pass `--xsd`.
 
 Check the installation without a model:
 
