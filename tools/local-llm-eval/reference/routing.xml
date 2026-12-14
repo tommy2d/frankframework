@@ -1,0 +1,26 @@
+<Configuration>
+	<Adapter name="RouteMessage">
+		<Receiver name="RouteMessageReceiver">
+			<JavaListener name="RouteMessageListener"/>
+		</Receiver>
+		<Pipeline>
+			<Exits>
+				<Exit name="DONE" state="SUCCESS"/>
+				<Exit name="UNKNOWN" state="ERROR"/>
+			</Exits>
+			<SwitchPipe name="RouteOnType" xpathExpression="/message/@type">
+				<Forward name="ADT" path="ToAdmissions"/>
+				<Forward name="ORU" path="ToResults"/>
+				<Forward name="notFound" path="UNKNOWN"/>
+			</SwitchPipe>
+			<SenderPipe name="ToAdmissions">
+				<IbisLocalSender name="AdmissionsSender" javaListener="ProcessAdmission"/>
+				<Forward name="success" path="DONE"/>
+			</SenderPipe>
+			<SenderPipe name="ToResults">
+				<IbisLocalSender name="ResultsSender" javaListener="ProcessResult"/>
+				<Forward name="success" path="DONE"/>
+			</SenderPipe>
+		</Pipeline>
+	</Adapter>
+</Configuration>

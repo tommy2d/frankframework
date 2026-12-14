@@ -1,0 +1,25 @@
+<Configuration>
+	<Adapter name="StoreObservation">
+		<Receiver name="StoreObservationReceiver">
+			<ApiListener name="StoreObservationListener" uriPattern="/observations" method="POST" consumes="JSON"/>
+		</Receiver>
+		<Pipeline>
+			<Exits>
+				<Exit name="CREATED" state="SUCCESS" code="201"/>
+				<Exit name="ERROR" state="ERROR" code="500"/>
+			</Exits>
+			<JsonPipe name="JsonToXml" direction="JSON2XML">
+				<Forward name="success" path="Insert"/>
+			</JsonPipe>
+			<SenderPipe name="Insert">
+				<FixedQuerySender name="InsertObservation" datasourceName="jdbc/visco"
+					query="INSERT INTO OBSERVATION (PATIENT_ID, CODE, VAL) VALUES (?{patientId}, ?{code}, ?{value})"/>
+				<Param name="patientId" xpathExpression="/root/patientId"/>
+				<Param name="code" xpathExpression="/root/code"/>
+				<Param name="value" xpathExpression="/root/value"/>
+				<Forward name="success" path="CREATED"/>
+				<Forward name="exception" path="ERROR"/>
+			</SenderPipe>
+		</Pipeline>
+	</Adapter>
+</Configuration>

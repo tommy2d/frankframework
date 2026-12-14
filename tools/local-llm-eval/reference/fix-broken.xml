@@ -1,0 +1,21 @@
+<Configuration>
+	<Adapter name="ForwardLabResult">
+		<Receiver name="ForwardLabResultReceiver">
+			<ApiListener name="ForwardLabResultListener" uriPattern="/lab-results" method="POST"/>
+		</Receiver>
+		<Pipeline>
+			<Exits>
+				<Exit name="OK" state="SUCCESS" code="200"/>
+				<Exit name="FAILED" state="ERROR" code="500"/>
+			</Exits>
+			<XsltPipe name="ToTargetFormat" styleSheetName="xsl/lab2target.xsl">
+				<Forward name="success" path="SendToLab"/>
+			</XsltPipe>
+			<SenderPipe name="SendToLab">
+				<HttpSender name="LabSender" url="https://lab.example.org/results" methodType="POST"/>
+				<Forward name="success" path="OK"/>
+				<Forward name="exception" path="FAILED"/>
+			</SenderPipe>
+		</Pipeline>
+	</Adapter>
+</Configuration>

@@ -1,0 +1,46 @@
+[
+  {
+    "id": "hello-api",
+    "prompt": "Create an adapter named Ping that listens on REST endpoint GET /ping and always answers with the JSON text {\"status\":\"ok\"} and HTTP status 200.",
+    "require": ["ApiListener", "Exit"]
+  },
+  {
+    "id": "rest-proxy",
+    "prompt": "Create an adapter named GetPatient. It listens on REST endpoint GET /patients/{id}. It calls the external FHIR server at https://fhir.example.org/Patient/<id> with an HTTP GET, using the id from the path, with a timeout of 10 seconds. It returns the response with status 200. If the call fails it returns status 502.",
+    "require": ["ApiListener", "SenderPipe", "HttpSender", "Param"],
+    "min_exits": 2
+  },
+  {
+    "id": "xml-transform",
+    "prompt": "Create an adapter named TransformOrder that is called internally from other adapters (not over HTTP). It first validates the incoming XML against schema xsd/order.xsd with root element order. Valid messages are transformed with stylesheet xsl/order2invoice.xsl and the adapter ends successfully. Invalid messages end in an error exit.",
+    "require": ["JavaListener", "XmlValidatorPipe", "XsltPipe"],
+    "min_exits": 2
+  },
+  {
+    "id": "json-to-db",
+    "prompt": "Create an adapter named StoreObservation. It listens on REST endpoint POST /observations and receives JSON like {\"patientId\":\"123\",\"code\":\"8867-4\",\"value\":\"72\"}. Convert the JSON to XML, then insert one row into database table OBSERVATION (columns PATIENT_ID, CODE, VAL) on datasource jdbc/visco, using query parameters taken from the message. Return status 201 on success and 500 on failure.",
+    "require": ["ApiListener", "JsonPipe", "FixedQuerySender", "Param"],
+    "min_exits": 2
+  },
+  {
+    "id": "routing",
+    "prompt": "Create an adapter named RouteMessage that is called internally. The input is XML like <message type=\"ADT\">...</message>. Route on the type attribute: type ADT goes to the internal adapter listener ProcessAdmission, type ORU goes to the internal adapter listener ProcessResult. Any other type ends in an error exit.",
+    "require": ["JavaListener", "SwitchPipe", "IbisLocalSender"],
+    "min_count": {"IbisLocalSender": 2},
+    "min_exits": 2
+  },
+  {
+    "id": "fix-broken",
+    "prompt": "The following configuration is rejected by Frank!Framework. Return the corrected, complete configuration. Keep the intended behaviour: transform with xsl/lab2target.xsl, then POST to https://lab.example.org/results, status 200 on success and 500 on failure.\n\n<Configuration>\n\t<Adapter name=\"ForwardLabResult\">\n\t\t<Receiver name=\"ForwardLabResultReceiver\">\n\t\t\t<ApiListener name=\"ForwardLabResultListener\" uriPattern=\"/lab-results\" httpMethod=\"POST\"/>\n\t\t</Receiver>\n\t\t<Pipeline>\n\t\t\t<Exits>\n\t\t\t\t<Exit name=\"OK\" state=\"SUCCESS\" code=\"200\"/>\n\t\t\t</Exits>\n\t\t\t<XsltPipe name=\"ToTargetFormat\" stylesheet=\"xsl/lab2target.xsl\">\n\t\t\t\t<Forward name=\"success\" path=\"SendToLab\"/>\n\t\t\t</XsltPipe>\n\t\t\t<HttpCallPipe name=\"SendToLab\" url=\"https://lab.example.org/results\" method=\"POST\">\n\t\t\t\t<Forward name=\"success\" path=\"OK\"/>\n\t\t\t\t<Forward name=\"exception\" path=\"FAILED\"/>\n\t\t\t</HttpCallPipe>\n\t\t</Pipeline>\n\t</Adapter>\n</Configuration>",
+    "require": ["ApiListener", "XsltPipe", "HttpSender"],
+    "forbid": ["HttpCallPipe"],
+    "min_exits": 2
+  },
+  {
+    "id": "tool-call",
+    "type": "tool",
+    "prompt": "Check whether the configuration in file configs/Patient/Configuration.xml is valid.",
+    "expect_tools": ["read_file", "validate_configuration"],
+    "expect_arg_contains": "configs/Patient/Configuration.xml"
+  }
+]

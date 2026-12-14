@@ -1,0 +1,20 @@
+<Configuration>
+	<Adapter name="TransformOrder">
+		<Receiver name="TransformOrderReceiver">
+			<JavaListener name="TransformOrderListener"/>
+		</Receiver>
+		<Pipeline>
+			<Exits>
+				<Exit name="DONE" state="SUCCESS"/>
+				<Exit name="INVALID" state="ERROR"/>
+			</Exits>
+			<XmlValidatorPipe name="ValidateOrder" schema="xsd/order.xsd" root="order">
+				<Forward name="success" path="ConvertOrder"/>
+				<Forward name="failure" path="INVALID"/>
+			</XmlValidatorPipe>
+			<XsltPipe name="ConvertOrder" styleSheetName="xsl/order2invoice.xsl">
+				<Forward name="success" path="DONE"/>
+			</XsltPipe>
+		</Pipeline>
+	</Adapter>
+</Configuration>

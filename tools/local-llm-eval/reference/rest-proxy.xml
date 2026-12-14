@@ -1,0 +1,19 @@
+<Configuration>
+	<Adapter name="GetPatient">
+		<Receiver name="GetPatientReceiver">
+			<ApiListener name="GetPatientListener" uriPattern="/patients/{id}" method="GET" produces="JSON"/>
+		</Receiver>
+		<Pipeline>
+			<Exits>
+				<Exit name="OK" state="SUCCESS" code="200"/>
+				<Exit name="BAD_GATEWAY" state="ERROR" code="502"/>
+			</Exits>
+			<SenderPipe name="CallFhirServer">
+				<HttpSender name="FhirSender" methodType="GET" urlParam="url" timeout="10000"/>
+				<Param name="url" pattern="https://fhir.example.org/Patient/{id}"/>
+				<Forward name="success" path="OK"/>
+				<Forward name="exception" path="BAD_GATEWAY"/>
+			</SenderPipe>
+		</Pipeline>
+	</Adapter>
+</Configuration>

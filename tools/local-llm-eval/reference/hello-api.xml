@@ -1,0 +1,15 @@
+<Configuration>
+	<Adapter name="Ping">
+		<Receiver name="PingReceiver">
+			<ApiListener name="PingListener" uriPattern="/ping" method="GET" produces="JSON"/>
+		</Receiver>
+		<Pipeline>
+			<Exits>
+				<Exit name="EXIT" state="SUCCESS" code="200"/>
+			</Exits>
+			<EchoPipe name="Reply" getInputFromFixedValue="{&quot;status&quot;:&quot;ok&quot;}">
+				<Forward name="success" path="EXIT"/>
+			</EchoPipe>
+		</Pipeline>
+	</Adapter>
+</Configuration>
